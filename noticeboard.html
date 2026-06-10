@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DecodeReads | Notice Board</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <nav class="nav-container" aria-label="Main Navigation Route">
+                <a href="index.html" class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--mocha-mousse); vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Decode<span>Reads</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Mobile Menu" aria-expanded="false">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="collections.html">Collection</a></li>
+                    <li><a href="myshelf.html">My shelf</a></li>
+                    <li><a href="mydata.html">My Data</a></li>
+                    <li><a href="about.html">About Library</a></li>
+                    <li><a href="noticeboard.html" class="cta-btn active-cta">Notice Board</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-wrapper">
+            <section class="content-grid-section">
+                <h2 class="section-heading">Notice Board</h2>
+                <p style="color:#5A6E79;font-size:0.95rem;margin-bottom:24px;">Post announcements, reminders, or notes for all library members.</p>
+
+                <!-- COMPOSE BOX -->
+                <div class="nb-compose">
+                    <textarea id="noticeInput" class="nb-textarea" placeholder="Write your notice here..."></textarea>
+                    <button class="nb-post-btn" id="postBtn">Post</button>
+                </div>
+
+                <!-- POSTED NOTICES -->
+                <div class="nb-feed" id="noticeFeed"></div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-container">
+                <a href="index.html" class="footer-logo">Decode<span>Reads</span></a>
+                <ul class="footer-links">
+                    <li><a href="#">Privacy Framework</a></li>
+                    <li><a href="#">WCAG Compliance Standard</a></li>
+                    <li><a href="#">Internship Portal</a></li>
+                </ul>
+                <p class="copyright-text">© 2026 DecodeLabs Industrial Training Program. Batch 2026.</p>
+            </div>
+        </footer>
+    </div>
+
+<script>
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+}
+
+function formatDateTime(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+           ' · ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+}
+
+function getNotices() { return JSON.parse(localStorage.getItem('noticeBoard') || '[]'); }
+function saveNotices(n) { localStorage.setItem('noticeBoard', JSON.stringify(n)); }
+
+function renderFeed() {
+    const feed = document.getElementById('noticeFeed');
+    const notices = getNotices();
+    feed.innerHTML = '';
+    if (!notices.length) {
+        feed.innerHTML = '<p class="nb-empty">No notices posted yet. Be the first to post!</p>';
+        return;
+    }
+    // Show newest first
+    [...notices].reverse().forEach((n, i) => {
+        const div = document.createElement('div');
+        div.className = 'nb-card';
+        div.innerHTML = `
+            <div class="nb-card-header">
+                <span class="nb-card-num">Notice #${notices.length - i}</span>
+                <span class="nb-card-time">${formatDateTime(n.time)}</span>
+                <button class="nb-delete-btn" data-index="${notices.length - 1 - i}" aria-label="Delete notice">✕</button>
+            </div>
+            <p class="nb-card-text">${escapeHTML(n.text).replace(/\n/g, '<br>')}</p>
+        `;
+        feed.appendChild(div);
+    });
+
+    feed.querySelectorAll('.nb-delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-index'));
+            const notices = getNotices();
+            notices.splice(idx, 1);
+            saveNotices(notices);
+            renderFeed();
+        });
+    });
+}
+
+document.getElementById('postBtn').addEventListener('click', () => {
+    const input = document.getElementById('noticeInput');
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    const notices = getNotices();
+    notices.push({ text, time: new Date().toISOString() });
+    saveNotices(notices);
+    input.value = '';
+    renderFeed();
+});
+
+// Allow Ctrl+Enter to post
+document.getElementById('noticeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) {
+        document.getElementById('postBtn').click();
+    }
+});
+
+// Mobile menu
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('active');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+        menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
+}
+
+window.addEventListener('DOMContentLoaded', renderFeed);
+</script>
+</body>
+</html>

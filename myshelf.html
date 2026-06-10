@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DecodeReads | My Shelf</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <nav class="nav-container" aria-label="Main Navigation Route">
+                <a href="index.html" class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--mocha-mousse); vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Decode<span>Reads</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Mobile Menu" aria-expanded="false">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="collections.html">Collection</a></li>
+                    <li><a href="myshelf.html" class="active">My shelf</a></li>
+                    <li><a href="mydata.html">My Data</a></li>
+                    <li><a href="about.html">About Library</a></li>
+                    <li><a href="noticeboard.html" class="cta-btn">Notice Board</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-wrapper">
+
+            <!-- MY SHELF SECTION -->
+            <section class="content-grid-section">
+                <h2 class="section-heading">My Shelf</h2>
+                <div class="books-grid" id="shelfGrid"></div>
+            </section>
+
+            <!-- ISSUED BOOKS SECTION -->
+            <section class="content-grid-section">
+                <h2 class="section-heading">Issued Books</h2>
+                <div class="books-grid" id="issuedGrid"></div>
+            </section>
+
+        </main>
+
+        <footer>
+            <div class="footer-container">
+                <a href="index.html" class="footer-logo">Decode<span>Reads</span></a>
+                <p class="copyright-text">© 2026 DecodeLabs.</p>
+            </div>
+        </footer>
+    </div>
+
+<script>
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+}
+
+function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function getShelf() { return JSON.parse(localStorage.getItem('myShelf') || '[]'); }
+function saveShelf(s) { localStorage.setItem('myShelf', JSON.stringify(s)); }
+function getHistory() { return JSON.parse(localStorage.getItem('bookHistory') || '[]'); }
+function saveHistory(h) { localStorage.setItem('bookHistory', JSON.stringify(h)); }
+
+function render() {
+    const shelf = getShelf();
+    renderShelf(shelf.filter(b => !b.issued));
+    renderIssued(shelf.filter(b => b.issued));
+}
+
+function renderShelf(books) {
+    const container = document.getElementById('shelfGrid');
+    container.innerHTML = '';
+
+    // Check if any book is currently issued (single-issue limit)
+    const shelf = getShelf();
+    const hasIssued = shelf.some(b => b.issued);
+
+    if (!books.length) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#5A6E79;padding:20px;">Your shelf is empty. Add books from Collections.</div>';
+        return;
+    }
+    books.forEach(book => {
+        const art = document.createElement('article');
+        art.className = 'book-card';
+        const blocked = hasIssued;
+        art.innerHTML = `
+            <div class="book-cover-placeholder" style="background-color:#E6EFF2;color:#A0D4E0;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </div>
+            <div class="book-card-content">
+                <span class="book-genre">${escapeHTML(book.genre)}</span>
+                <h3 class="book-title">${escapeHTML(book.title)}</h3>
+                <p class="book-author">By ${escapeHTML(book.author)}</p>
+                <button class="card-action-btn issue-btn" data-id="${book.id}" ${blocked ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>
+                    ${blocked ? 'Return current book first' : 'Issue the book'}
+                </button>
+            </div>`;
+        container.appendChild(art);
+    });
+
+    container.querySelectorAll('.issue-btn:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const shelf = getShelf();
+            const item = shelf.find(b => String(b.id) === String(id));
+            if (!item) return;
+
+            // Double-check single issue limit
+            if (shelf.some(b => b.issued)) {
+                alert('You already have a book issued. Please return it before issuing another.');
+                return;
+            }
+
+            const issueDate = new Date();
+            const returnDate = new Date(issueDate);
+            returnDate.setDate(returnDate.getDate() + 10);
+            item.issued = true;
+            item.issueDate = issueDate.toISOString();
+            item.returnDate = returnDate.toISOString();
+            saveShelf(shelf);
+            render();
+        });
+    });
+}
+
+function renderIssued(books) {
+    const container = document.getElementById('issuedGrid');
+    container.innerHTML = '';
+    if (!books.length) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#5A6E79;padding:20px;">No books currently issued.</div>';
+        return;
+    }
+    books.forEach(book => {
+        const art = document.createElement('article');
+        art.className = 'book-card';
+        art.innerHTML = `
+            <div class="book-cover-placeholder" style="background-color:#F0EAE1;color:#C5A059;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </div>
+            <div class="book-card-content">
+                <span class="book-genre">${escapeHTML(book.genre)}</span>
+                <h3 class="book-title">${escapeHTML(book.title)}</h3>
+                <p class="book-author">By ${escapeHTML(book.author)}</p>
+                <div class="issue-dates">
+                    <div class="issue-date-row">
+                        <span class="date-label">Issued on</span>
+                        <span class="date-value">${formatDate(book.issueDate)}</span>
+                    </div>
+                    <div class="issue-date-row">
+                        <span class="date-label">Return by</span>
+                        <span class="date-value return-date">${formatDate(book.returnDate)}</span>
+                    </div>
+                </div>
+                <button class="card-action-btn return-btn" data-id="${book.id}">Return Book</button>
+            </div>`;
+        container.appendChild(art);
+    });
+
+    container.querySelectorAll('.return-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const shelf = getShelf();
+            const item = shelf.find(b => String(b.id) === String(id));
+            if (!item) return;
+
+            const returnedDate = new Date().toISOString();
+
+            // Calculate fine
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const daysKept = Math.ceil((new Date(returnedDate) - new Date(item.issueDate)) / msPerDay);
+            const daysLate = daysKept - 10;
+            const fine = daysLate > 0 ? daysLate * 50 : 0;
+
+            // Save to permanent history
+            const history = getHistory();
+            history.push({
+                title: item.title,
+                author: item.author,
+                genre: item.genre,
+                issueDate: item.issueDate,
+                returnedDate: returnedDate,
+                fine: fine,
+                status: 'returned'
+            });
+            saveHistory(history);
+
+            // Clear issue state from shelf
+            item.issued = false;
+            delete item.issueDate;
+            delete item.returnDate;
+            saveShelf(shelf);
+
+            if (fine > 0) {
+                alert(`Book returned ${daysLate} day(s) late. Fine applied: ₹${fine}`);
+            }
+            render();
+        });
+    });
+}
+
+window.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DecodeReads | Issued Books</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <nav class="nav-container" aria-label="Main Navigation Route">
+                <a href="index.html" class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--mocha-mousse); vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Decode<span>Reads</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Mobile Menu" aria-expanded="false">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="collections.html">Collection</a></li>
+                    <li><a href="myshelf.html">My shelf</a></li>
+                    <li><a href="issuedbooks.html" class="active">Issued Books</a></li>
+                    <li><a href="#">About Library</a></li>
+                    <li><button class="cta-btn">Notice Board</button></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-wrapper">
+            <section class="content-grid-section">
+                <h2 class="section-heading">Issued Books</h2>
+                <div class="books-grid" id="issuedGrid"></div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-container">
+                <a href="index.html" class="footer-logo">Decode<span>Reads</span></a>
+                <p class="copyright-text">© 2026 DecodeLabs.</p>
+            </div>
+        </footer>
+    </div>
+
+<script>
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+}
+
+function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function renderIssued() {
+    const container = document.getElementById('issuedGrid');
+    const shelf = JSON.parse(localStorage.getItem('myShelf') || '[]');
+    const issued = shelf.filter(b => b.issued);
+
+    container.innerHTML = '';
+    if (!issued.length) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#5A6E79;padding:20px;">No books currently issued.</div>';
+        return;
+    }
+
+    issued.forEach(book => {
+        const art = document.createElement('article');
+        art.className = 'book-card';
+        art.innerHTML = `
+            <div class="book-cover-placeholder" style="background-color:#F0EAE1;color:#C5A059;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </div>
+            <div class="book-card-content">
+                <span class="book-genre">${escapeHTML(book.genre)}</span>
+                <h3 class="book-title">${escapeHTML(book.title)}</h3>
+                <p class="book-author">By ${escapeHTML(book.author)}</p>
+                <div class="issue-dates">
+                    <div class="issue-date-row">
+                        <span class="date-label">Issued on</span>
+                        <span class="date-value">${formatDate(book.issueDate)}</span>
+                    </div>
+                    <div class="issue-date-row">
+                        <span class="date-label">Return by</span>
+                        <span class="date-value return-date">${formatDate(book.returnDate)}</span>
+                    </div>
+                </div>
+                <button class="card-action-btn return-btn" data-id="${book.id}">Return Book</button>
+            </div>`;
+        container.appendChild(art);
+    });
+
+    document.querySelectorAll('.return-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const shelf = JSON.parse(localStorage.getItem('myShelf') || '[]');
+            const item = shelf.find(b => String(b.id) === String(id));
+            if (!item) return;
+
+            item.issued = false;
+            delete item.issueDate;
+            delete item.returnDate;
+
+            localStorage.setItem('myShelf', JSON.stringify(shelf));
+            renderIssued();
+        });
+    });
+}
+
+window.addEventListener('DOMContentLoaded', renderIssued);
+</script>
+</body>
+</html>

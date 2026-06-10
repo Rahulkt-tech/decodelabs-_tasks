@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DecodeReads | Digital Library Entry Point</title>
+    <!-- LINK TO SEPARATE STYLESHEET FILE -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- RESTORED HEADER NAVIGATION -->
+        <header>
+            <nav class="nav-container" aria-label="Main Navigation Route">
+                <a href="index.html" class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--mocha-mousse); vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Decode<span>Reads</span>
+                </a>
+
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Mobile Menu" aria-expanded="false">☰</button>
+
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="collections.html">Collection</a></li>
+                    <li><a href="myshelf.html">My shelf</a></li>
+                    <li><a href="mydata.html">My Data</a></li>
+                    <li><a href="about.html">About Library</a></li>
+                    <li><a href="noticeboard.html" class="cta-btn">Notice Board</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Home page hero video -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-video-wrap">
+                    <video class="hero-video" autoplay muted loop playsinline>
+                        <source src="images/IMG_7189.MP4" type="video/mp4">
+                    </video>
+                    <a href="collections.html" class="hero-explore-btn" id="exploreBtn">Explore Library</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

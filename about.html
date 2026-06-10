@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DecodeReads | About Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <nav class="nav-container" aria-label="Main Navigation Route">
+                <a href="index.html" class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--mocha-mousse); vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Decode<span>Reads</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Mobile Menu" aria-expanded="false">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="collections.html">Collection</a></li>
+                    <li><a href="myshelf.html">My shelf</a></li>
+                    <li><a href="mydata.html">My Data</a></li>
+                    <li><a href="about.html" class="active">About Library</a></li>
+                    <li><a href="noticeboard.html" class="cta-btn">Notice Board</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-wrapper">
+            <section class="about-section">
+
+                <!-- CENTRE HEADING -->
+                <h1 class="about-main-heading">Decode Reads</h1>
+
+                <!-- LIBRARY IMAGE -->
+                <div class="about-image-wrap">
+                    <img src="images/79466dbd270c8ae27c4146c340d1bea7 (1).jpg" alt="The Decode Ledger Library" class="about-image">
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="about-body">
+                    <p class="about-para">
+                        Established in 1982 by visionary digital archivist <strong>Joseph Muller</strong>, The Decode Ledger began as a clandestine basement repository archiving physical microfiche logs and early terminal punch cards. What started with Muller's private collection of legacy system manuals has evolved into the cornerstone full-stack knowledge treasury for DecodeLabs interns.
+                    </p>
+                    <p class="about-para about-fact">
+                        <span class="fact-icon">📜</span>
+                        <strong>Random Historical Fact:</strong> Legend has it that Joseph Muller wore a lucky neon-green wool sweater every single day during the winter of 1982 to ward off server room static electricity — a garment that is still preserved today in a climate-controlled glass display case at the entrance of the main lab repository.
+                    </p>
+                </div>
+
+                <!-- RULES SECTION -->
+                <div class="about-rules">
+                    <h2 class="rules-heading">📜 Official Library Rules &amp; Business Logic</h2>
+                    <p class="rules-intro">To maintain catalog integrity and fair access for all terminal users, The Decode Ledger strictly enforces the following automated parameter logic:</p>
+
+                    <div class="rule-card">
+                        <h3 class="rule-title">1. The Single-Issue Limit <span class="rule-tag">Concurrency Guard</span></h3>
+                        <p class="rule-text"><strong>Rule:</strong> A member is permitted to have a maximum of one (1) book issued to their account at any given time.</p>
+                        <p class="rule-text rule-action"><strong>System Action:</strong> If a user tries to issue a second book, the frontend interface will gray out the action button, and the backend validator will reject the transaction with a safety alert until their current asset is returned.</p>
+                    </div>
+
+                    <div class="rule-card">
+                        <h3 class="rule-title">2. The 10-Day Circulation Window</h3>
+                        <p class="rule-text"><strong>Rule:</strong> Any issued book material must be returned within exactly 10 calendar days from the initial timestamp of transaction.</p>
+                        <p class="rule-text rule-action"><strong>System Action:</strong> The database records the precise <code>issue_date</code> and projects an immutable <code>due_date</code> exactly 10 days later.</p>
+                    </div>
+
+                    <div class="rule-card">
+                        <h3 class="rule-title">3. The Overdue Penalty Formula</h3>
+                        <p class="rule-text"><strong>Rule:</strong> If a book asset is held beyond the 10-day window, a fine of <strong>₹50 per day</strong> will be automatically compiled against the user's account.</p>
+                        <div class="rule-formula">
+                            <p class="formula-label">Mathematical Formula:</p>
+                            <p class="rule-text">If the number of days late is <em>d</em> = Days Kept − 10 (where Days Kept &gt; 10), the total fine amount <em>F</em> in rupees is:</p>
+                            <div class="formula-box">F = d &times; 50</div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-container">
+                <a href="index.html" class="footer-logo">Decode<span>Reads</span></a>
+                <ul class="footer-links">
+                    <li><a href="#">Privacy Framework</a></li>
+                    <li><a href="#">WCAG Compliance Standard</a></li>
+                    <li><a href="#">Internship Portal</a></li>
+                </ul>
+                <p class="copyright-text">© 2026 DecodeLabs Industrial Training Program. Batch 2026. Powered by Digital Craftsmanship.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener('click', () => {
+                const isOpen = navLinks.classList.toggle('active');
+                menuToggle.setAttribute('aria-expanded', isOpen);
+                menuToggle.textContent = isOpen ? '✕' : '☰';
+            });
+        }
+    </script>
+</body>
+</html>

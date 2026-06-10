@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DecodeReads | My Data</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <nav class="nav-container" aria-label="Main Navigation Route">
+                <a href="index.html" class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--mocha-mousse); vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Decode<span>Reads</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Mobile Menu" aria-expanded="false">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="collections.html">Collection</a></li>
+                    <li><a href="myshelf.html">My shelf</a></li>
+                    <li><a href="mydata.html" class="active">My Data</a></li>
+                    <li><a href="about.html">About Library</a></li>
+                    <li><a href="noticeboard.html" class="cta-btn">Notice Board</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-wrapper">
+            <section class="content-grid-section">
+                <h2 class="section-heading">My Data</h2>
+                <p style="color:#5A6E79;font-size:0.95rem;margin-bottom:20px;">Complete history of all books issued to your account.</p>
+
+                <div class="mydata-table-wrap">
+                    <table class="mydata-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Book Name</th>
+                                <th>Author</th>
+                                <th>Issued Date</th>
+                                <th>Returned Date</th>
+                                <th>Fine (₹)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                        </tbody>
+                    </table>
+                    <div id="emptyMsg" class="mydata-empty" style="display:none;">No book history found. Issue a book from My Shelf to get started.</div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-container">
+                <a href="index.html" class="footer-logo">Decode<span>Reads</span></a>
+                <ul class="footer-links">
+                    <li><a href="#">Privacy Framework</a></li>
+                    <li><a href="#">WCAG Compliance Standard</a></li>
+                    <li><a href="#">Internship Portal</a></li>
+                </ul>
+                <p class="copyright-text">© 2026 DecodeLabs Industrial Training Program. Batch 2026.</p>
+            </div>
+        </footer>
+    </div>
+
+<script>
+function formatDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function calcFine(issueDateIso, returnedDateIso) {
+    if (!returnedDateIso) return null; // still issued, no fine yet
+    const issued = new Date(issueDateIso);
+    const returned = new Date(returnedDateIso);
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const daysKept = Math.ceil((returned - issued) / msPerDay);
+    const daysLate = daysKept - 10;
+    return daysLate > 0 ? daysLate * 50 : 0;
+}
+
+function renderHistory() {
+    const tbody = document.getElementById('historyBody');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const table = document.getElementById('historyTable');
+
+    // History = permanently returned records
+    const history = JSON.parse(localStorage.getItem('bookHistory') || '[]');
+    // Currently issued books (not yet returned) also show in My Data
+    const shelf = JSON.parse(localStorage.getItem('myShelf') || '[]');
+    const currentlyIssued = shelf.filter(b => b.issued);
+
+    // Merge: history first (oldest), then currently issued
+    const allRecords = [...history, ...currentlyIssued.map(b => ({
+        bookNum: b.historyIndex || '—',
+        title: b.title,
+        author: b.author,
+        issueDate: b.issueDate,
+        returnedDate: null,
+        fine: null,
+        status: 'issued'
+    }))];
+
+    tbody.innerHTML = '';
+
+    if (!allRecords.length) {
+        table.style.display = 'none';
+        emptyMsg.style.display = 'block';
+        return;
+    }
+
+    table.style.display = '';
+    emptyMsg.style.display = 'none';
+
+    allRecords.forEach((rec, idx) => {
+        const fine = rec.status === 'issued' ? null : calcFine(rec.issueDate, rec.returnedDate);
+        const tr = document.createElement('tr');
+        if (rec.status === 'issued') tr.classList.add('row-issued');
+        if (fine > 0) tr.classList.add('row-fined');
+
+        tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${escapeHTML(rec.title)}</td>
+            <td>${escapeHTML(rec.author)}</td>
+            <td>${formatDate(rec.issueDate)}</td>
+            <td>${rec.returnedDate ? formatDate(rec.returnedDate) : '<span class="status-badge issued-badge">Not returned</span>'}</td>
+            <td>${fine === null ? '<span class="status-badge issued-badge">Pending</span>' : fine === 0 ? '<span class="status-badge ok-badge">₹0</span>' : '<span class="status-badge fine-badge">₹' + fine + '</span>'}</td>
+            <td>${rec.status === 'issued' ? '<span class="status-badge issued-badge">Issued</span>' : fine > 0 ? '<span class="status-badge fine-badge">Overdue Fine</span>' : '<span class="status-badge ok-badge">Returned</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+}
+
+// Mobile menu
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('active');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+        menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
+}
+
+window.addEventListener('DOMContentLoaded', renderHistory);
+</script>
+</body>
+</html>
